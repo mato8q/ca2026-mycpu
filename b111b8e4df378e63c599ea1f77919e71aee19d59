@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "b111b8e4df378e63c599ea1f77919e71aee19d59",
+ "base": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "7b5eb0800314d0de8365178c7d0ca32a96e9cee9e6b0a2a4492f6998adfb51ad",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 43,
+   "exercise": null,
+   "quote": "    val store        = Input(Bool())    //is store instruction (the instruction writes data from rs2 to memory)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "input: sw x5, 0(x6)\nval: io.store == true\ntest: T1MemoryAccessSpec\nfail: if io.store == false , so  wstrb will become 0000 instead of 1111 and there is no memory request."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+   "line": 63,
+   "exercise": "1.1",
+   "quote": "  when(io.commit) { // if current instruction is completed",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "Input: pc = 0x80000000, io.redirect.valid = false, io.commit = false.\nValue: PC remains 0x80000000 after the clock edge.\nTest: T1FetchSpec.\nFailure: Without the commit condition, PC changes to 0x80000004 even though the current instruction has not completed."
+  }
+ ],
+ "answered_at": "2026-12-19T01:50:58+0800"
+}
