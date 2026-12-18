@@ -17,17 +17,17 @@ import chisel3.util._
   */
 class WriteBack extends Module {
   val io = IO(new Bundle {
-    val commit       = Input(Bool())
-    val rd_write     = Input(Bool())
-    val rd           = Input(UInt(5.W))
+    val commit       = Input(Bool())    // the instruction completes in this cycle and does not halt the core
+    val rd_write     = Input(Bool())    // the instruction writes register `rd` (which may be x0)
+    val rd           = Input(UInt(5.W)) // destination num rd
     val rd_source    = Input(RdSource())
     val alu_result   = Input(UInt(32.W))
-    val load_value   = Input(UInt(32.W))
-    val pc_plus4     = Input(UInt(32.W))
-    val reg_wen      = Output(Bool())
-    val reg_wdata    = Output(UInt(32.W))
-    val retire_rd    = Output(UInt(5.W))
-    val retire_value = Output(UInt(32.W))
+    val load_value   = Input(UInt(32.W))  // data that read from mem and ext already
+    val pc_plus4     = Input(UInt(32.W))  // return Addr for Jal and Jalr
+    val reg_wen      = Output(Bool())     // reg write enable
+    val reg_wdata    = Output(UInt(32.W)) // data that wanna write in reg
+    val retire_rd    = Output(UInt(5.W))  // reg number that save in Retire Record
+    val retire_value = Output(UInt(32.W)) // val that write in Reg for Retire Record
   })
 
   // [CA26: Exercise 1.8] The write-back value, and when a register really changes
@@ -35,8 +35,12 @@ class WriteBack extends Module {
   // exactly in a cycle in which the architectural state of some register changes because of
   // this instruction, and the retire record below reports that change (bootcamp 5.4; handout
   // §T1.2 and §T1.7).
-  val value = ?
-  val changes = ?
+  val value = MuxLookup(io.rd_source, 0.U(32.W))(Seq(
+    RdSource.Alu -> io.alu_result,
+    RdSource.Load -> io.load_value,
+    RdSource.Link -> io.pc_plus4
+  )) //choose data to write in rd
+  val changes = io.commit && io.rd_write && io.rd=/=0.U // check is written reg already?
 
   io.reg_wen      := changes
   io.reg_wdata    := value
