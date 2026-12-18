@@ -138,7 +138,7 @@ object CPU {
       target_misaligned: Bool,
       memory: MemoryAccess
   ): HaltCause.Type = {
-    val stage_cause = Wire(Vec(4, HaltCause()))
+    val stage_cause = Wire(Vec(4, HaltCause())) // 4 wires that each wire store kind of HaltCause which is Enum thta imported from Bootcamp
 
     // [CA26: Exercise 1.9] The halt causes, stage by stage
     // Contract: each stage reports the causes that the header of class `CPU` gives it, from the
@@ -146,8 +146,15 @@ object CPU {
     // The golden model reports the one it meets first as it processes the instruction step by step
     // (bootcamp riscv/DESIGN.md), and co-simulation compares the cause: an earlier stage wins
     // below, and within a stage the order is yours to get right (handout §T1.7).
-    ?
-
+    stage_cause(0):= Mux(fetch.io.fetch_fault,HaltCause.BadAddress,HaltCause.Running) // Stage 0: InstructionFetch
+    stage_cause(1):= Mux(!d.legal, HaltCause.Illegal,     // Stage 1: InstructionDecode
+                      Mux(d.ecall, HaltCause.Ecall,
+                      Mux(d.ebreak, HaltCause.Ebreak,
+                          HaltCause.Running)))
+    stage_cause(2):= Mux(target_misaligned, HaltCause.Misaligned,HaltCause.Running) // stage2: execute
+    stage_cause(3):= Mux(memory.io.misaligned, HaltCause.Misaligned,                // stage3: MemoryAccess
+                     Mux(memory.io.fault, HaltCause.BadAddress,
+                          HaltCause.Running))
     // the cause of the first stage that has one (the last stage's, `Running` or not, if none before it has)
     PriorityMux(stage_cause.map(_ =/= HaltCause.Running), stage_cause)
   }
@@ -181,7 +188,18 @@ object CPU {
     // meaning that `TrapRetire` (common/Sim.scala) and the bootcamp's `riscv.RetireInfo` give the
     // fields. The golden model compares every field of every record; the stages report most of
     // them already (handout §T1.7).
-    ?
+    when(!halts){
+      r.nextPc := fetch.io.next_pc
+      r.rd := write_back.io.retire_rd
+      r.rdValue := write_back.io.retire_value
+      when(memory.io.access){
+        r.mem.valid := true.B
+        r.mem.bits.addr := alu_result
+        r.mem.bits.bytes := memory.io.access_bytes
+        r.mem.bits.data := memory.io.access_data
+        r.mem.bits.write := d.store
+      }
+    }
     r
   }
 }
