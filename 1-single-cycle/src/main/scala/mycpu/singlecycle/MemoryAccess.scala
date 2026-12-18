@@ -6,7 +6,8 @@ package mycpu.singlecycle
 
 import chisel3._
 import chisel3.util._
-
+// 1.5 alignment & the byte lanes of a store
+// 1.6 sending the request, waiting for the answer, and access_data
 /** Memory access: turns a load or store into a request on the data port and takes the answer.
   *
   * The data port is the bootcamp's `riscv.MemPort`: word-aligned addresses, one write strobe per
@@ -28,35 +29,41 @@ import chisel3.util._
   *   - `access_bytes`, `access_data`: the retire record's view of the access (`TrapRetire.mem`):
   *     its size in bytes, and just the bytes of the access, starting at bit 0 with zeros above
   *     them: the bytes of rs2 that a store writes, or the bytes a load reads.
+  * eg. lw x5, 4(x6)
+  * instructionFetch: the instruction to fetch from lw(memory)
+  * instructionDecode: specify load, rd=5, rs1=6, imm=4
+  * execute: compute address from  x6+4
+  * MemmoryAccess: read data from computed address
+  * WriteBack: write data to x5
   */
 class MemoryAccess extends Module {
   val io = IO(new Bundle {
-    val enable       = Input(Bool())
-    val load         = Input(Bool())
-    val store        = Input(Bool())
-    val funct3       = Input(UInt(3.W))
-    val addr         = Input(UInt(32.W))
-    val store_data   = Input(UInt(32.W))
-    val dmem         = new riscv.MemPort
-    val misaligned   = Output(Bool())
-    val access       = Output(Bool())
-    val done         = Output(Bool())
-    val fault        = Output(Bool())
-    val load_value   = Output(UInt(32.W))
-    val access_bytes = Output(UInt(3.W))
-    val access_data  = Output(UInt(32.W))
+    val enable       = Input(Bool())       //cpus is running & has an instruction in this cycle
+    val load         = Input(Bool())    //is load instruction (the instruction reads data from memory and writes it to rd)
+    val store        = Input(Bool())    //is store instruction (the instruction writes data from rs2 to memory)
+    val funct3       = Input(UInt(3.W)) // specify size and kind of extend
+    val addr         = Input(UInt(32.W)) // computed alu address
+    val store_data   = Input(UInt(32.W)) // data from register rs2 to write to memory
+    val dmem         = new riscv.MemPort  // data port to memory (the bootcamp's `riscv.MemPort`, as the single-cycle core of bootcamp 5.4 uses it)
+    val misaligned   = Output(Bool())     // address-misaligned exception of a load or store (the instruction raises it, and the core halts)
+    val access       = Output(Bool())     // does it have memmory access to make on the data port (load or store)
+    val done         = Output(Bool())     // dont need to wait memory access anymore (the instruction has nothing left to wait for on the data port)
+    val fault        = Output(Bool())     // memory access was answered, with an error (no device at that address)
+    val load_value   = Output(UInt(32.W)) // the loaded value, extended to 32 bits (`riscv.LoadExtend`, bootcamp 5.4)
+    val access_bytes = Output(UInt(3.W))  // bytes of the access (the retire record's view of the access, `TrapRetire.mem`): its size in bytes
+    val access_data  = Output(UInt(32.W)) // raw data that read/written to memory before sing extension
   })
 
   val size   = io.funct3(1, 0)     // 0: a byte, 1: a halfword, 2: a word
-  val bytes  = (1.U << size)(2, 0) // 1, 2 or 4
+  val bytes  = (1.U << size)(2, 0) // 1, 2 or 4: use left shift to compute byte = 2^size
   val offset = io.addr(1, 0)       // the byte lane of the first byte
 
   // The four byte lanes of the data port, lane 0 at bits 7..0: whether a store writes the lane,
-  // and the byte it puts there.
+  // and the byte it puts there
   val rs2_bytes   = VecInit.tabulate(4)(i => io.store_data(8 * i + 7, 8 * i))
-  val lane_strobe = Wire(Vec(4, Bool()))
-  val lane_data   = Wire(Vec(4, UInt(8.W)))
-  io.dmem.req.bits.addr  := io.addr(31, 2) ## 0.U(2.W)
+  val lane_strobe = Wire(Vec(4, Bool()))      // signal to specify which Byte Lanes of the data port are written by a store (total 4 bits)
+  val lane_data   = Wire(Vec(4, UInt(8.W)))   // sending data to each Byte Lanes to save data (total 8 bits per lane)
+  io.dmem.req.bits.addr  := io.addr(31, 2) ## 0.U(2.W)  // ## = concatenate, addr is word aligned, so the last 2 bits are 0
   io.dmem.req.bits.wstrb := lane_strobe.asUInt
   io.dmem.req.bits.wdata := lane_data.asUInt
 
@@ -67,7 +74,19 @@ class MemoryAccess extends Module {
   // addresses: `lane_strobe(i)` says whether lane i of that word is written, and `lane_data(i)`
   // is the byte that goes there. A lane that is not written may carry anything. A load writes no
   // lane, which is what makes its request a read (`riscv.MemReq`; bootcamp 2.8; handout §T1.4).
-  ?
+  val halfwError = ((size=== 1.U(2.W)) && (offset(0)=== 1.U(1.W)))
+  val wordError = ((size === 2.U(2.W)) && (offset =/= 0.U(2.W)))
+  io.misaligned := (io.load||io.store)&& (halfwError || wordError)
+
+  // byte lane strobe
+  for(i <- 0 until 4){
+    lane_strobe(i):= io.store &&(i.U >= offset) && (i.U < (offset +bytes))
+  }
+
+  // byte lane data : source idx = i -offset
+  for(i <- 0 until 4){
+    lane_data(i) := Mux(lane_strobe(i), rs2_bytes(i.U-offset), 0.U(8.W))// Assuming rs2_bytes is defined elsewhere
+  }
 
   val extend = Module(new riscv.LoadExtend)
   extend.io.funct3 := io.funct3
@@ -86,8 +105,14 @@ class MemoryAccess extends Module {
   // access to make; see the note on stray requests above this class. `access`, `done` and
   // `access_data` are as the header of this class describes them; `access_data` is taken before
   // any sign extension (`TrapRetire` in common/Sim.scala; bootcamp 5.4; handout §T1.4, §T1.5).
-  io.access         := ?
-  io.dmem.req.valid := ?
-  io.done           := ?
-  io.access_data    := ?
+  io.access         := io.enable && (io.load || io.store)&& (!io.misaligned)    // is memory access to excute (load or store)
+  io.dmem.req.valid := io.access   // send request to memory if access is true
+  io.done           := !io.access || io.dmem.resp.valid   // is memory access done (the instruction has nothing left to wait for on the data port)
+  val mask = MuxLookup(size, 0.U(32.W))(Seq(
+    0.U(2.W) -> "h000000ff".U(32.W), // byte
+    1.U(2.W) -> "h0000ffff".U(32.W), // halfword
+    2.U(2.W) -> "hffffffff".U(32.W)   // word
+  ))
+  io.access_data    := Mux(io.store, io.store_data, read_bytes) &mask // Select the raw data and mask out unused bytes.
+
 }
