@@ -25,35 +25,42 @@ class InstructionFetch(resetPc: Long) extends Module {
   // checks its alignment again (the memory ignores the low two bits of a fetch address)
   require(resetPc >= 0 && resetPc % 4 == 0, f"the reset PC 0x$resetPc%x is not the address of an instruction")
   val io = IO(new Bundle {
-    val imem        = new riscv.MemPort
-    val active      = Input(Bool())
-    val commit      = Input(Bool())
-    val redirect    = Input(Valid(UInt(32.W)))
-    val pc          = Output(UInt(32.W))
-    val pc_plus4    = Output(UInt(32.W))
-    val next_pc     = Output(UInt(32.W))
-    val inst        = Output(UInt(32.W))
-    val inst_valid  = Output(Bool())
-    val fetch_fault = Output(Bool())
+    val imem        = new riscv.MemPort           // ช่องทางเข้าถึง instruction memory
+    val active      = Input(Bool())               // check is cpu active (not reset and not halted)
+    val commit      = Input(Bool())               // is current instruction completed and does not halt the core
+    val redirect    = Input(Valid(UInt(32.W)))    // if cur inst changes control flow e.g. jump, branch, call, return, trap, etc.
+    val pc          = Output(UInt(32.W))          // curr inst address
+    val pc_plus4    = Output(UInt(32.W))      // next inst address (norm order)
+    val next_pc     = Output(UInt(32.W))      // next inst address (by execution order, e.g. jump, branch, call, return, trap, etc.)
+    val inst        = Output(UInt(32.W))      // inst from memory at pc
+    val inst_valid  = Output(Bool())          // is the instruction valid
+    val fetch_fault = Output(Bool())          // is there a fault in fetching the instruction
   })
-
+// redirect have 1) io.redirect.valid = should change direction?
+//               2) io.redirect.bits = target address of next instruction
   val pc = RegInit(resetPc.U(32.W))
 
-  io.imem.req.valid      := io.active
-  io.imem.req.bits.addr  := pc
-  io.imem.req.bits.wdata := 0.U
-  io.imem.req.bits.wstrb := 0.U
+  io.imem.req.valid      := io.active  //มีคำขอเข้าถึง mem
+  io.imem.req.bits.addr  := pc      // addr that wa wanna read
+  io.imem.req.bits.wdata := 0.U     //data to write (not used in instruction fetch)
+  io.imem.req.bits.wstrb := 0.U   // to specify which bytes to write (not used in instruction fetch)
+  //เนื่องจาก instruction fetch เป็นการอ่านคำสั่งจาก memory ดังนั้นจึงไม่ต้องใช้ wdata และ wstrb
+  // especially wstrb = 0.U means no byte is written
+  // so the memory will not write anything to the address pc
 
-  io.inst_valid  := io.imem.resp.valid
+  io.inst_valid  := io.imem.resp.valid      // got inst from memory (instruction memory always responds in the same cycle as the request)
   io.fetch_fault := io.imem.resp.valid && io.imem.resp.bits.error // an answer counts only while valid
-  io.inst        := Mux(io.fetch_fault, 0.U, io.imem.resp.bits.rdata)
-  io.pc          := pc
-  io.pc_plus4    := pc + 4.U
+  io.inst        := Mux(io.fetch_fault, 0.U, io.imem.resp.bits.rdata) // if fetch fault, return 0 as instruction (not a valid instruction)
+  io.pc          := pc                      // current instruction address
+  io.pc_plus4    := pc + 4.U                // next instruction address in program order (normal order)
 
   // [CA26: Exercise 1.1] Next-PC selection and PC update
   // Contract: `next_pc` is the address of the instruction that follows the one at `pc` in program
   // order, whether or not it completes in this cycle. The PC register moves there only when the
   // current instruction is done with: an instruction that waits for a device, or that halts the
   // core, must find the PC unchanged in the next cycle (bootcamp 5.4; handout §T1.1).
-  ?
+  io.next_pc := Mux(io.redirect.valid, io.redirect.bits, io.pc_plus4) // if redirect is valid, next_pc is redirect.bits, else next_pc is pc + 4
+  when(io.commit) { // if current instruction is completed
+    pc := io.next_pc // update pc to next_pc
+  }
 }
