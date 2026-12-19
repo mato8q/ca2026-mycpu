@@ -26,10 +26,10 @@ object MulOp extends ChiselEnum {
   */
 class Multiplier extends RawModule {
   val io = IO(new Bundle {
-    val op     = Input(MulOp())
+    val op     = Input(MulOp())     //kind of mul inst
     val a      = Input(UInt(32.W))
     val b      = Input(UInt(32.W))
-    val result = Output(UInt(32.W))
+    val result = Output(UInt(32.W)) // 32bits result to write on rd
   })
 
   // [CA26: Exercise 2.2] One signed multiplier for four instructions
@@ -38,8 +38,15 @@ class Multiplier extends RawModule {
   // of this class; `result` is the half the instruction returns (Unprivileged spec, "M"
   // extension, multiplication operations; bootcamp 2.4 and 2.7 for widths and signed
   // arithmetic; handout §T2.2).
-  val product = ?
+  val a_signed = io.op === MulOp.Mulh ||  io.op=== MulOp.Mulhsu
+  val a_sign =Mux(a_signed, io.a(31), 0.U(1.W))
+  val a_ext =(a_sign##io.a).asSInt
+  val b_signed = io.op ===MulOp.Mulh
+  val b_sign = Mux(b_signed, io.b(31), 0.U(1.W))
+  val b_ext = (b_sign##io.b).asSInt
+
+  val product = (a_ext*b_ext).asUInt(63,0)
   // [CA26: Exercise 2.2] One signed multiplier for four instructions
   // Contract: the half of `product` that `op` returns.
-  io.result := ?
+  io.result := Mux(io.op ===MulOp.Mul, product(31,0), product(63,32))
 }
