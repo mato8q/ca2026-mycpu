@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "778a21b44ee5d7b1f986f2789837812a1bcbc966",
+ "base": "b111b8e4df378e63c599ea1f77919e71aee19d59",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala"
+ ],
+ "change_sha256": "41ae55209513b93cfad06fd06c5dcd99b213c9fc0ab65d53a1cfaf0f4cf230dc",
+ "questions": [
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+   "line": 29,
+   "exercise": null,
+   "quote": "    val op     = Input(MulOp())     //kind of mul inst",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "For example, set op to MulOp.Mulh, a to 0xffffffff,\nand b to 0x00000002.\n\nThe signed multiplication is -1 * 2 = -2.\nThe upper 32 bits are 0xffffffff, so the output\nis 0xffffffff.\n\nIf op is incorrectly interpreted as MulOp.Mulhu,\nthe output becomes 0x00000001 instead.\n\nMulSpec detects this error by comparing the upper\nhalf of the product against the expected result\nfor signed and unsigned multiplication."
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+   "line": 223,
+   "exercise": "2.5",
+   "quote": "          state:=DivState.Setup",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "For example, the divider is in the Idle state,\nio.kill is false, and io.req.valid is true,\nwith dividend = 1000 and divisor = 7.\n\nSince io.req.ready is true, io.req.fire is true.\nThis line changes the state from Idle to Setup\nat the next rising clock edge.\n\nIf this line is wrong and the divider stays in Idle,\nthe division never starts and no result is returned.\n\nDivSpec detects this error because the divider fails\nto produce the expected quotient of 142 (0x8e)\nafter exactly 34 or 66 cycles."
+  }
+ ],
+ "answered_at": "2026-12-20T00:02:22+0800"
+}
