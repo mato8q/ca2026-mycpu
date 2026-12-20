@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "74f5b7499028d991c6c45d1e9d3ea65a4f5bc545",
+ "base": "c913c6add58b5314062b9e96b8d85723ce9c0731",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "software/programs/quiz-nn/routines.S"
+ ],
+ "change_sha256": "1f6f8e893e95a37b0a186f726d7bd1cf020af27115ad4321e93cc5a21d4660fb",
+ "questions": [
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 39,
+   "exercise": null,
+   "quote": "    addi    t1, t1, %lo(quiz_states)",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "This instruction reads and writes t1 (x6).\nIt adds the low 12 bits of quiz_states to the upper\naddress loaded by the preceding lui instruction.\nThe next add combines this base address with t0,\nwhich holds 130 * i, and returns the address in a0.\nSince t1 and t0 are caller-saved registers, they can\nbe modified, but s0 through s11 and sp must be preserved."
+  },
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 224,
+   "exercise": null,
+   "quote": "    addi    a0, a0, -1",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "This instruction reads and writes a0 (x10).\nIt decreases n by one to prepare the argument for\nthe recursive call to quiz_dfs(n - 1, x).\nRegister a1 still contains x.\n\nSince a0 is an argument and return-value register,\nit is caller-saved and may be modified.\nThe routine saves t0 on its stack frame before the\nrecursive call, preserves ra, and must restore sp\nand any callee-saved registers it modifies."
+  }
+ ],
+ "answered_at": "2026-12-20T16:52:46+0800"
+}
