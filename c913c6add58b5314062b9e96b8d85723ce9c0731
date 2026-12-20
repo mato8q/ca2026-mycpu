@@ -1,0 +1,32 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "c913c6add58b5314062b9e96b8d85723ce9c0731",
+ "base": "e782b07f47055c6b4ad0e1470120283b51316e06",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "229ef25094196156978b111a68e90e2a4279570d88ae2603be7ff36f596b833f",
+ "questions": [
+  {
+   "file": "software/programs/quiz-sine/routines.S",
+   "line": 56,
+   "exercise": null,
+   "quote": ".Lmulq_skip:",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": ".Lmulq_skip is a label, not an instruction, so it does not\nread or write any registers by itself.\n\nThe beqz instruction jumps to .Lmulq_skip when t1 is zero,\nskipping the addition to t0. The instructions after the label\nread and update a0 and a1 by shifting them.\n\nThe calling convention allows a0, a1, t0 and t1 to be modified,\nbut the routine must preserve s0-s11 and restore sp."
+  },
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 18,
+   "exercise": null,
+   "quote": "    slli    a3, a3, 15",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "This instruction reads a3 and writes the result back to a3,\nshifting the rs1 field left by 15 bits into bits [19:15].\n\nThe following or a0, a0, a3 instruction combines this field\nwith the instruction word being constructed in a0.\n\nThe calling convention allows a3 to be modified because it\nis a caller-saved argument register. The routine must preserve\ns0-s11 and sp, and return the final instruction word in a0."
+  }
+ ],
+ "answered_at": "2026-12-20T16:19:14+0800"
+}
