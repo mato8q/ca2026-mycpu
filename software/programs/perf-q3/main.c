@@ -78,6 +78,7 @@ int main(void)
     CSRW(mcountinhibit, 0);
 
     uint32_t result = work();
+    __asm__ volatile("nop");
 
     CSRW(mcountinhibit, INHIBIT_ALL);
     c[0] = CSRR(mcycle);
