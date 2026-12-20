@@ -13,43 +13,156 @@
     .globl quiz_mulu
     .type quiz_mulu, @function
 quiz_mulu:                      # a0 = a * b modulo 2^32, a = a0, b = a1
-    li      a0, 0
+    li      t0, 0
+    beqz    a1, .Lmulu_done
+
+.Lmulu_loop:
+    andi    t1, a1, 1
+    beqz    t1, .Lmulu_skip
+    add     t0, t0, a0
+
+.Lmulu_skip:
+    slli    a0, a0, 1
+    srli    a1, a1, 1
+    bnez    a1, .Lmulu_loop
+.Lmulu_done:
+    mv      a0, t0
     ret
     .size quiz_mulu, .-quiz_mulu
 
     .globl quiz_qmul15
     .type quiz_qmul15, @function
 quiz_qmul15:                    # a0 = a * b in Q15, rounded, a tie away from zero
-    li      a0, 0
+    addi    sp, sp, -16
+    sw      ra, 12(sp)
+
+    xor     t2, a0, a1
+    sw      t2, 8(sp)
+
+    bgez    a0, .Lqmul_b
+    neg     a0, a0
+.Lqmul_b:
+    bgez    a1, .Lqmul_mul
+    neg     a1, a1
+
+.Lqmul_mul:
+    call    quiz_mulu
+
+    li      t0, 16384
+    add     a0, a0, t0
+    srli    a0, a0, 15
+
+    lw      t2, 8(sp)
+    bgez    t2, .Lqmul_done
+    neg     a0, a0
+.Lqmul_done:
+    lw      ra, 12(sp)
+    addi    sp, sp,16
     ret
+
     .size quiz_qmul15, .-quiz_qmul15
 
     .globl quiz_udivmod
     .type quiz_udivmod, @function
 quiz_udivmod:                   # a0 = n / d, a1 = n % d (unsigned, d != 0)
-    li      a0, 0
-    li      a1, 0
+    li      t0, 0
+    li      t1, 1
+    srli    t2, a0, 1
+
+    bltu    a0, a1, .Ludiv_done
+
+.Ludiv_align:
+    bltu    t2, a1, .Ludiv_loop
+    slli    a1, a1, 1
+    slli    t1, t1, 1
+    j       .Ludiv_align  # jump to .Ludiv_align
+
+.Ludiv_loop:
+    bltu    a0, a1, .Ludiv_skip
+    sub     a0, a0, a1
+    or      t0, t0, t1
+
+.Ludiv_skip:
+    srli    a1, a1, 1
+    srli    t1, t1, 1
+    bnez    t1, .Ludiv_loop
+
+.Ludiv_done:
+    mv      a1, a0
+    mv      a0, t0 # a0 = t0
     ret
     .size quiz_udivmod, .-quiz_udivmod
 
     .globl quiz_isqrt
     .type quiz_isqrt, @function
 quiz_isqrt:                     # a0 = floor(sqrt(x)), a1 = x - a0 * a0
-    li      a0, 0
-    li      a1, 0
+    li      t0, 0
+    li      t1, 0x40000000
+
+.Lsqrt_align:
+    bgeu    a0, t1, .Lsqrt_loop
+    srli    t1, t1, 2
+    j       .Lsqrt_align
+
+.Lsqrt_loop:
+    add     t2, t0, t1
+    srli    t0, t0, 1
+    bltu    a0, t2, .Lsqrt_next
+
+    sub     a0, a0, t2
+    add     t0, t0, t1
+
+.Lsqrt_next:
+    srli    t1, t1, 2
+    bnez    t1, .Lsqrt_loop
+
+.Lsqrt_done:
+    mv      a1, a0
+    mv      a0, t0
     ret
     .size quiz_isqrt, .-quiz_isqrt
 
     .globl quiz_smin
     .type quiz_smin, @function
 quiz_smin:                      # a0 = the smaller of a0 and a1 (signed)
-    li      a0, 0
+    slt     t0, a0, a1
+    neg     t0, t0
+    xor     t1, a0, a1
+    and     t1, t1, t0
+    xor     a0, a1, t1
     ret
     .size quiz_smin, .-quiz_smin
 
     .globl quiz_clz5
     .type quiz_clz5, @function
 quiz_clz5:                      # a0 = the leading zeros of a0 (a0 != 0)
-    li      a0, 0
+    li      t0, 0
+    srli    t1, a0, 16
+    bnez    t1, .Lclz8
+    addi    t0, t0, 16
+    slli    a0, a0, 16
+
+.Lclz8:
+    srli    t1, a0, 24
+    bnez    t1, .Lclz4
+    addi    t0, t0, 8
+    slli    a0, a0, 8
+
+.Lclz4:
+    srli    t1, a0, 28
+    bnez    t1, .Lclz2
+    addi    t0, t0, 4
+    slli    a0, a0, 4
+
+.Lclz2:
+    srli    t1, a0, 30
+    bnez    t1, .Lclz1
+    addi    t0, t0, 2
+    slli    a0, a0, 2
+
+.Lclz1:
+    srli    t1, a0, 31
+    xori    t1, t1, 1
+    add     a0, t0, t1
     ret
     .size quiz_clz5, .-quiz_clz5
