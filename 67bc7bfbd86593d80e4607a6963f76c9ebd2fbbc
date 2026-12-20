@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "67bc7bfbd86593d80e4607a6963f76c9ebd2fbbc",
+ "base": "74f5b7499028d991c6c45d1e9d3ea65a4f5bc545",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "41e3d19862c962e6f43b0f71201af9e7079a10bd369a33eea9eb1a6beaef853e",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 324,
+   "exercise": "3.8",
+   "quote": "    val cases = Seq(",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "It defines an ordered list of exception causes and their corresponding trap codes and mtval values. PriorityMux uses this list to select exception.bits when multiple causes are true. It matters in the current clock cycle when the instruction is evaluated for trap entry, before it can commit."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+   "line": 98,
+   "exercise": "3.6",
+   "quote": "  }.elsewhen(write && at(MtimecmpHi)) {",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "It selects a write to the upper 32 bits of mtimecmp when write is true and the address matches MtimecmpHi. The condition matters in the current clock cycle, and mtimecmp is updated at the next rising clock edge while preserving its lower 32 bits. The signal io.mtip uses the updated mtimecmp to determine whether a timer interrupt is pending."
+  }
+ ],
+ "answered_at": "2026-12-21T00:46:07+0800"
+}
