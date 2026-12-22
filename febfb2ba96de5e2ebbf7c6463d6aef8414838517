@@ -1,0 +1,49 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "febfb2ba96de5e2ebbf7c6463d6aef8414838517",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "148665184f719b8fe94e11ad5081541fbd6c71af473e521a290c0ff138466457",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+   "line": 90,
+   "exercise": "1.2",
+   "quote": "  val is_fence_i = (io.inst(6,0) === \"b0001111\".U(7.W))&&(io.inst(14,12) === \"b001\".U(3.W))",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "It detects a FENCE.I instruction by checking the opcode and funct3 fields. It is a combinational signal that matters in the same clock cycle as instruction decoding. The signal d.legal reads it to recognize FENCE.I as a legal instruction."
+  },
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 58,
+   "exercise": null,
+   "quote": "    slli    t1, t1, 20",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "The preceding andi t1, a3, 0x7E0 extracts offset bits [10:5] from a3. The slli t1, t1, 20 instruction reads and writes t1, placing these bits at instruction bits [30:25]. Since t1 is caller-saved, it can be modified without restoration. The routine must preserve s0 through s11 and sp."
+  }
+ ],
+ "answered_at": "2026-12-23T00:31:28+0800"
+}
