@@ -12,12 +12,12 @@ import chisel3._
   * resolves there).
   */
 class HazardConsumer extends Bundle {
-  val valid    = Bool()
-  val rs1      = UInt(5.W)
-  val rs2      = UInt(5.W)
-  val uses_rs1 = Bool()
-  val uses_rs2 = Bool()
-  val early    = Bool()
+  val valid    = Bool() // have usable inst
+  val rs1      = UInt(5.W) // numb of source reg1
+  val rs2      = UInt(5.W) // numb of source reg2
+  val uses_rs1 = Bool() // does inst really use rs1?
+  val uses_rs2 = Bool() // does inst really use rs2?
+  val early    = Bool() // dose it need operand sonce ID stage?
 }
 
 /** An older instruction in EX or MEM, as the hazard unit sees it: whether there is one, whether it
@@ -26,11 +26,11 @@ class HazardConsumer extends Bundle {
   * there after this cycle (its access is not answered yet), so it is not in WB in the next one.
   */
 class HazardProducer extends Bundle {
-  val valid  = Bool()
-  val writes = Bool()
-  val rd     = UInt(5.W)
-  val late   = Bool()
-  val waits  = Bool()
+  val valid  = Bool() // does it have usable inst?
+  val writes = Bool()  // does inst write into reg?
+  val rd     = UInt(5.W) // numb of destination reg
+  val late   = Bool() // result ready too late eg. load or csr
+  val waits  = Bool() // inst in mem still waits in the next cycle
 }
 
 /** The data-hazard interlock of each variant (T4-02): `stall` holds the instruction in ID for this
@@ -74,5 +74,11 @@ class HazardUnit(variant: Variant) extends RawModule {
   // ahead of the consumer, the producer in MEM two. It must not stall for an operand that the
   // variant can forward in time, since the stall counts of `HazardSpec` are exact. `reads(p)` says
   // that the instruction depends on producer `p` (bootcamp 5.7, `Forward`; handout §T4.2).
-  ?
+   forward := (reads(io.ex)&& io.ex.late) || (reads(io.mem)&& io.mem.late&& io.mem.waits)
+
+   io.stall := (variant match{
+    case Variant.Stall => io.id.valid && (reads(io.ex) || reads(io.mem))
+    case Variant.Forward => io.id.valid && forward
+    case Variant.EarlyBranch => io.id.valid && Mux(io.id.early, reads(io.ex)||(reads(io.mem)&&io.mem.late) , forward)
+   })
 }
