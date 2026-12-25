@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "7848b5ad1b4156f852a2580a7773da0aad1aac44",
+ "base": "febfb2ba96de5e2ebbf7c6463d6aef8414838517",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala"
+ ],
+ "change_sha256": "1f6b919ba8377d3ac240aca4fe7f7a3c5fba1d9e160be96e2e30b1b5750b60f5",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 342,
+   "exercise": "4.7",
+   "quote": "  memory.io.dmem.resp      := io.dmem.resp",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When a load in MEM receives a delayed response with io.dmem.resp.valid = true and rdata = 0x12345678, this line passes the valid flag and data to memory.io.dmem.resp. The memory access can complete and return the loaded value. If this connection is wrong, LatencySpec can fail because the core does not receive the response, causing an incorrect load result or a timeout."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+   "line": 77,
+   "exercise": "4.2",
+   "quote": "   forward := (reads(io.ex)&& io.ex.late) || (reads(io.mem)&& io.mem.late&& io.mem.waits)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "If EX contains a load that writes t0 and the valid instruction in ID reads t0, then reads(io.ex) is true and io.ex.late is true. Therefore, forward is true, causing the Forward pipeline to stall. If this logic is wrong, HazardSpec fails because the load-use sequence has an incorrect stall count or uses an operand before it is available."
+  }
+ ],
+ "answered_at": "2026-12-25T13:02:23+0800"
+}
