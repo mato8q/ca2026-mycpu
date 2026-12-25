@@ -1,0 +1,1 @@
+hazard-q2: PASS
