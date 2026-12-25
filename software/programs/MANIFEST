@@ -34,6 +34,7 @@ ecall      privileged T3
 irqtrap    privileged T3
 hazards    user     T4
 hazard-q2  user     T4
+csr-q3     privileged T4
 perf       privileged T3
 vgatest    vga      T5
 nyancat    vga      T5
