@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "ac6e376e971e5d92cdd0771d8109d33007157cd9",
+ "base": "6de56f1884d1f70d48e38cc51d515afcce04b764",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala"
+ ],
+ "change_sha256": "ad56b9b34846e1ac0f6df4b6ed9689acb9d6f97d85f63aee4b720b5cf6213480",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 135,
+   "exercise": "5.1",
+   "quote": "  io.core.resp.bits.error := access_failed",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "The error field must directly reflect access_failed in the current response cycle. Using !access_failed would reverse the meaning, reporting successful accesses as errors and failed accesses as successful. Registering the signal would delay the error by one cycle and misalign it with io.core.resp.valid."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 134,
+   "exercise": "5.1",
+   "quote": "  val access_failed = resp =/= Axi4Lite.Resp.Okay.U",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line determines whether the AXI transaction failed by comparing resp with the OKAY response code. Its value matters in the clock cycle when answered is true and io.core.resp.valid is asserted. The signal io.core.resp.bits.error receives access_failed and informs the CPU whether the memory access failed."
+  }
+ ],
+ "answered_at": "2026-12-26T19:19:31+0800"
+}
