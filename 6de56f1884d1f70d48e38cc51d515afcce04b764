@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "6de56f1884d1f70d48e38cc51d515afcce04b764",
+ "base": "7848b5ad1b4156f852a2580a7773da0aad1aac44",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "9ad59130ae53f8ca0cf2cd0551972bae508b23d46545ab9839cbc4e660711029",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 117,
+   "exercise": "5.1",
+   "quote": "  ar_wait := io.axi.ar.valid && !io.axi.ar.ready",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "ar_wait must be true only when io.axi.ar.valid is asserted but io.axi.ar.ready is not asserted. It remembers that the read address has not been accepted and keeps io.axi.ar.valid high in the next cycle. Using || instead of && could keep ar_wait high even after a successful transfer, causing a duplicate read request and violating the AXI4-Lite handshake protocol."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+   "line": 218,
+   "exercise": "5.7",
+   "quote": "  pixel_index := (pixel_word >> (pixel_lane<<2))(3,0)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "Question 2 of 2: 5-soc/src/main/scala/mycpu/soc/Vga.scala:218 (Exercise 5.7)\n      val fb_word = (WordsPerLine.U * fb_y) + (fb_x >> 3)\n      val fb_lane = fb_x(2,0)\n      when(tick){\n        pixel_word := framebuffer(buffer_addr(front,fb_word))\n        pixel_lane := fb_lane\n      }\n      pixel_index := (pixel_word >> (pixel_lane<<2))(3,0)\n    \n      io.video.hsync := RegEnable(hsync, true.B, tick)\n      io.video.vsync := RegEnable(vsync, true.B, tick)\n      io.video.active := RegEnable(h_active&&v_active, false.B, tick)\n      io.video.x := RegEnable(h, 0.U, tick)\n      io.video.y := RegEnable(v, 0.U, tick)\n\n  The line: pixel_index := (pixel_word >> (pixel_lane<<2))(3,0)\n  Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?\n  Your answer (end with a line that holds only a dot):\nIf pixel_word is 0x76543210 and pixel_lane is 3, the expression shifts the word right by 12 bits and extracts bits 3:0, producing pixel_index = 0x3. If the shift amount were only pixel_lane, the result would incorrectly be 0x2. The vgatest golden-frame check would fail because palette(pixel_index) would select the wrong color for the displayed pixel."
+  }
+ ],
+ "answered_at": "2026-12-26T15:24:26+0800"
+}
