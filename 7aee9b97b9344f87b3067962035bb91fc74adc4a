@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "P76157014",
+ "email": "P76157014@gs.ncku.edu.tw",
+ "head": "7aee9b97b9344f87b3067962035bb91fc74adc4a",
+ "base": "676bcfdc12dd5c8f7b0240e3927a97a4b5af228f",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala"
+ ],
+ "change_sha256": "3d75033e1956e85586901517336f718a89e8905a42e7d17ed605d547aa4a4d59",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 134,
+   "exercise": "5.1",
+   "quote": "  val access_failed = resp =/= Axi4Lite.Resp.Okay.U",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "For a read transaction with RRESP = SLVERR (binary 10), access_failed becomes true because the response is not OKAY. If this line incorrectly returns false, the Axi4LiteMasterSpec test that checks SLVERR and DECERR reporting fails because the core does not receive the expected error indication."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 135,
+   "exercise": "5.1",
+   "quote": "  io.core.resp.bits.error := access_failed",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line forwards the decoded access failure signal to the core response error field. Its value matters in the clock cycle when answered is true and io.core.resp.valid is asserted. For a data memory transaction, cpu.io.dmem.resp.bits.error receives this value so the CPU can identify a memory access failure."
+  }
+ ],
+ "answered_at": "2026-12-26T19:02:46+0800"
+}
