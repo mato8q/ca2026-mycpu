@@ -1,6 +1,6 @@
 # T5 Q1: Measurement Results
-Student: Supharada Jundok
-Student ID: P76157014
+Supharada Jundok
+std id: P76157014
 
 ## Prediction Evidence
 
