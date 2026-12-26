@@ -3,29 +3,29 @@
  "student": "P76157014",
  "email": "P76157014@gs.ncku.edu.tw",
  "head": "7aee9b97b9344f87b3067962035bb91fc74adc4a",
- "base": "676bcfdc12dd5c8f7b0240e3927a97a4b5af228f",
+ "base": "6de56f1884d1f70d48e38cc51d515afcce04b764",
  "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
  "files": [
   "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala"
  ],
- "change_sha256": "3d75033e1956e85586901517336f718a89e8905a42e7d17ed605d547aa4a4d59",
+ "change_sha256": "ad56b9b34846e1ac0f6df4b6ed9689acb9d6f97d85f63aee4b720b5cf6213480",
  "questions": [
-  {
-   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
-   "line": 134,
-   "exercise": "5.1",
-   "quote": "  val access_failed = resp =/= Axi4Lite.Resp.Okay.U",
-   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
-   "answer": "For a read transaction with RRESP = SLVERR (binary 10), access_failed becomes true because the response is not OKAY. If this line incorrectly returns false, the Axi4LiteMasterSpec test that checks SLVERR and DECERR reporting fails because the core does not receive the expected error indication."
-  },
   {
    "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
    "line": 135,
    "exercise": "5.1",
    "quote": "  io.core.resp.bits.error := access_failed",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "The error field must receive access_failed directly because it already represents whether the selected AXI response is not OKAY. Using !access_failed instead would invert the result, reporting successful transactions as errors and failed transactions as successful. This would cause incorrect memory access fault handling in the CPU."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 134,
+   "exercise": "5.1",
+   "quote": "  val access_failed = resp =/= Axi4Lite.Resp.Okay.U",
    "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
-   "answer": "This line forwards the decoded access failure signal to the core response error field. Its value matters in the clock cycle when answered is true and io.core.resp.valid is asserted. For a data memory transaction, cpu.io.dmem.resp.bits.error receives this value so the CPU can identify a memory access failure."
+   "answer": "The access_failed signal indicates whether the selected AXI response code differs from OKAY. Its value matters in the clock cycle when answered is true and io.core.resp.valid is asserted. The signal io.core.resp.bits.error reads access_failed and forwards the failure indication to the CPU."
   }
  ],
- "answered_at": "2026-12-26T19:02:46+0800"
+ "answered_at": "2026-12-26T19:04:58+0800"
 }
