@@ -16,8 +16,8 @@
    "exercise": "5.1",
    "quote": "  io.core.resp.bits.error := resp =/= Axi4Lite.Resp.Okay.U",
    "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
-   "answer": "It determines whether the current memory access failed by comparing the selected AXI response code with OKAY. The error is false for OKAY and true for a non-OKAY response. Its value matters in the cycle when answered is high and io.core.resp.valid is asserted. For a data memory access, the CPU receives it through cpu.io.dmem.resp.bits.error."
+   "answer": "It determines whether the memory access failed by comparing the AXI response with OKAY. Its value matters in the cycle when answered is true and io.core.resp.valid is asserted. For a data memory access, the CPU receives this error through cpu.io.dmem.resp.bits.error."
   }
  ],
- "answered_at": "2026-12-26T18:09:57+0800"
+ "answered_at": "2026-12-26T18:45:06+0800"
 }
